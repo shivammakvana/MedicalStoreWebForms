@@ -73,7 +73,7 @@
         </asp:Panel>
 
         <div class="text-center mt-4">
-            <a href='<%= ResolveUrl("~/Login.aspx") %>' class="small text-decoration-none" style="color:var(--mc-primary);font-weight:600;">
+            <a href='<%= ResolveUrl("~/Default.aspx") %>' class="small text-decoration-none" style="color:var(--mc-primary);font-weight:600;">
                 <i class="bi bi-arrow-left"></i> Back to Sign In
             </a>
         </div>

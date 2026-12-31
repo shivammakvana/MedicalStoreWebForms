@@ -1,4 +1,4 @@
-<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Login.aspx.cs" Inherits="MedicalStoreWebForms.LoginPage" %>
+<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Default.aspx.cs" Inherits="MedicalStoreWebForms.DefaultPage" %>
 <!DOCTYPE html>
 <html lang="en">
 <head runat="server">

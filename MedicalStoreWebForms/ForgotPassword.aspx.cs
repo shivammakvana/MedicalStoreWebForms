@@ -145,7 +145,7 @@ namespace MedicalStoreWebForms
             Session.Remove("ResetVerified");
 
             ToastHelper.Set("Password reset successfully! Please sign in with your new password.", "success");
-            Response.Redirect("~/Login.aspx", true);
+            Response.Redirect("~/Default.aspx", true);
         }
     }
 }

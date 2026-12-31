@@ -9,7 +9,7 @@ namespace MedicalStoreWebForms
         {
             Session.Clear();
             Session.Abandon();
-            Response.Redirect("~/Login.aspx", true);
+            Response.Redirect("~/Default.aspx", true);
         }
     }
 }

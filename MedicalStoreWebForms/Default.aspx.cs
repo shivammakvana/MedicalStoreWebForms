@@ -5,7 +5,7 @@ using MedicalStoreWebForms.Helpers;
 
 namespace MedicalStoreWebForms
 {
-    public partial class LoginPage : Page
+    public partial class DefaultPage : Page
     {
         protected void Page_Load(object sender, EventArgs e)
         {

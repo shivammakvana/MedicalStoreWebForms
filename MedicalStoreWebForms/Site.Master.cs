@@ -12,7 +12,7 @@ namespace MedicalStoreWebForms
         {
             if (Session["UserID"] == null)
             {
-                Response.Redirect("~/Login.aspx", true);
+                Response.Redirect("~/Default.aspx", true);
                 return;
             }
 

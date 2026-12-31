@@ -51,8 +51,8 @@
     <Compile Include="Helpers\ToastHelper.cs" />
     <Compile Include="Site.Master.cs"><DependentUpon>Site.Master</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
     <Compile Include="Site.Master.designer.cs"><DependentUpon>Site.Master</DependentUpon></Compile>
-    <Compile Include="Login.aspx.cs"><DependentUpon>Login.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
-    <Compile Include="Login.aspx.designer.cs"><DependentUpon>Login.aspx</DependentUpon></Compile>
+    <Compile Include="Default.aspx.cs"><DependentUpon>Default.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Default.aspx.designer.cs"><DependentUpon>Default.aspx</DependentUpon></Compile>
     <Compile Include="ForgotPassword.aspx.cs"><DependentUpon>ForgotPassword.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
     <Compile Include="ForgotPassword.aspx.designer.cs"><DependentUpon>ForgotPassword.aspx</DependentUpon></Compile>
     <Compile Include="Logout.aspx.cs"><DependentUpon>Logout.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
@@ -126,7 +126,7 @@
     <Content Include="Images\login-banner.jpg" />
     <Content Include="Templates\OtpEmailTemplate.html" />
     <Content Include="Handlers\PharmacyApi.ashx" />
-    <Content Include="Login.aspx" />
+    <Content Include="Default.aspx" />
     <Content Include="ForgotPassword.aspx" />
     <Content Include="Logout.aspx" />
     <Content Include="Dashboard.aspx" />

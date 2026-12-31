@@ -1,6 +1,6 @@
 namespace MedicalStoreWebForms
 {
-    public partial class LoginPage
+    public partial class DefaultPage
     {
         protected global::System.Web.UI.HtmlControls.HtmlForm formLogin;
         protected global::System.Web.UI.WebControls.Panel pnlError;
