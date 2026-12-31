@@ -1,0 +1,15 @@
+# Visual Studio / .NET Framework build artifacts
+bin/
+obj/
+.vs/
+packages/
+*.user
+*.suo
+*.cache
+*.log
+*.publishproj
+*.pubxml.user
+
+# Local secrets (NEVER commit real credentials)
+MedicalStoreWebForms/connection.config
+MedicalStoreWebForms/smtp.config

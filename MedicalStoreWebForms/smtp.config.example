@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appSettings>
+  <add key="ValidationSettings:UnobtrusiveValidationMode" value="None" />
+  <add key="Smtp:Host" value="smtp.gmail.com" />
+  <add key="Smtp:Port" value="587" />
+  <add key="Smtp:EnableSsl" value="true" />
+  <add key="Smtp:Username" value="YOUR_EMAIL@gmail.com" />
+  <add key="Smtp:Password" value="YOUR_16_CHAR_APP_PASSWORD" />
+  <add key="Smtp:FromEmail" value="YOUR_EMAIL@gmail.com" />
+  <add key="Smtp:FromName" value="MediCare Pro" />
+</appSettings>
