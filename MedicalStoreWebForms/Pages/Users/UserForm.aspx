@@ -10,7 +10,10 @@
             <asp:HiddenField ID="hfId" runat="server" Value="0" />
             <div class="row g-3">
                 <div class="col-md-6"><label class="form-label">Full Name *</label><asp:TextBox ID="txtFullName" runat="server" CssClass="form-control" /></div>
-                <div class="col-md-6"><label class="form-label">Username *</label><asp:TextBox ID="txtUsername" runat="server" CssClass="form-control" /></div>
+                <div class="col-md-6">
+                    <label class="form-label">Username * <span class="text-muted fw-normal small"><asp:Literal ID="litUsernameHint" runat="server" /></span></label>
+                    <asp:TextBox ID="txtUsername" runat="server" CssClass="form-control" placeholder="Unique username (cannot be changed later)" />
+                </div>
                 <div class="col-md-6">
                     <label class="form-label">Email Address (for OTP Verification) *</label>
                     <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control" TextMode="Email" placeholder="user@example.com" />

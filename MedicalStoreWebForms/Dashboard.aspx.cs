@@ -25,18 +25,21 @@ namespace MedicalStoreWebForms
 
         private void LoadDashboard()
         {
-            decimal todaySales = Convert.ToDecimal(DbHelper.ExecuteScalar(
-                "SELECT ISNULL(SUM(TotalAmount), 0) FROM Sales WHERE CAST(SaleDate AS DATE) = CAST(GETDATE() AS DATE)"));
-            int todayBills = Convert.ToInt32(DbHelper.ExecuteScalar(
-                "SELECT COUNT(*) FROM Sales WHERE CAST(SaleDate AS DATE) = CAST(GETDATE() AS DATE)"));
-            int totalItems = Convert.ToInt32(DbHelper.ExecuteScalar(
-                "SELECT COUNT(*) FROM Items WHERE IsActive = 1"));
-            int lowStock = Convert.ToInt32(DbHelper.ExecuteScalar(
-                "SELECT COUNT(*) FROM ItemBatches WHERE IsActive = 1 AND StripQty < 5 AND StripQty > 0"));
-            int outOfStock = Convert.ToInt32(DbHelper.ExecuteScalar(
-                "SELECT COUNT(*) FROM ItemBatches WHERE IsActive = 1 AND StripQty = 0 AND LooseQty = 0"));
-            int expiringSoon = Convert.ToInt32(DbHelper.ExecuteScalar(
-                "SELECT COUNT(*) FROM ItemBatches WHERE IsActive = 1 AND ExpiryDate IS NOT NULL AND ExpiryDate BETWEEN GETDATE() AND DATEADD(MONTH, 3, GETDATE())"));
+            var kpi = DbHelper.GetSingleRow(
+                @"SELECT
+                    (SELECT ISNULL(SUM(TotalAmount), 0) FROM Sales WHERE CAST(SaleDate AS DATE) = CAST(GETDATE() AS DATE)) AS TodaySales,
+                    (SELECT COUNT(*) FROM Sales WHERE CAST(SaleDate AS DATE) = CAST(GETDATE() AS DATE)) AS TodayBills,
+                    (SELECT COUNT(*) FROM Items WHERE IsActive = 1) AS TotalItems,
+                    (SELECT COUNT(*) FROM ItemBatches WHERE IsActive = 1 AND StripQty < 5 AND StripQty > 0) AS LowStock,
+                    (SELECT COUNT(*) FROM ItemBatches WHERE IsActive = 1 AND StripQty = 0 AND LooseQty = 0) AS OutOfStock,
+                    (SELECT COUNT(*) FROM ItemBatches WHERE IsActive = 1 AND ExpiryDate IS NOT NULL AND ExpiryDate BETWEEN GETDATE() AND DATEADD(MONTH, 3, GETDATE())) AS ExpiringSoon");
+
+            decimal todaySales = Convert.ToDecimal(kpi["TodaySales"]);
+            int todayBills = Convert.ToInt32(kpi["TodayBills"]);
+            int totalItems = Convert.ToInt32(kpi["TotalItems"]);
+            int lowStock = Convert.ToInt32(kpi["LowStock"]);
+            int outOfStock = Convert.ToInt32(kpi["OutOfStock"]);
+            int expiringSoon = Convert.ToInt32(kpi["ExpiringSoon"]);
 
             litTodaySales.Text = todaySales.ToString("N0");
             litTodayBills.Text = todayBills.ToString();

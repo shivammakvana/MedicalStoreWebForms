@@ -4,6 +4,7 @@ namespace MedicalStoreWebForms.Pages.Users
     {
         protected global::System.Web.UI.WebControls.Literal litFormTitle;
         protected global::System.Web.UI.WebControls.Literal litPwdHint;
+        protected global::System.Web.UI.WebControls.Literal litUsernameHint;
         protected global::System.Web.UI.WebControls.HiddenField hfId;
         protected global::System.Web.UI.WebControls.TextBox txtFullName;
         protected global::System.Web.UI.WebControls.TextBox txtUsername;

@@ -47,11 +47,14 @@
     <Compile Include="Helpers\AuthHelper.cs" />
     <Compile Include="Helpers\DbHelper.cs" />
     <Compile Include="Helpers\EmailOtpService.cs" />
+    <Compile Include="Helpers\PermissionHelper.cs" />
     <Compile Include="Helpers\ToastHelper.cs" />
     <Compile Include="Site.Master.cs"><DependentUpon>Site.Master</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
     <Compile Include="Site.Master.designer.cs"><DependentUpon>Site.Master</DependentUpon></Compile>
     <Compile Include="Login.aspx.cs"><DependentUpon>Login.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
     <Compile Include="Login.aspx.designer.cs"><DependentUpon>Login.aspx</DependentUpon></Compile>
+    <Compile Include="ForgotPassword.aspx.cs"><DependentUpon>ForgotPassword.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="ForgotPassword.aspx.designer.cs"><DependentUpon>ForgotPassword.aspx</DependentUpon></Compile>
     <Compile Include="Logout.aspx.cs"><DependentUpon>Logout.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
     <Compile Include="Dashboard.aspx.cs"><DependentUpon>Dashboard.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
     <Compile Include="Dashboard.aspx.designer.cs"><DependentUpon>Dashboard.aspx</DependentUpon></Compile>
@@ -77,6 +80,10 @@
     <Compile Include="Pages\Users\UserForm.aspx.designer.cs"><DependentUpon>UserForm.aspx</DependentUpon></Compile>
     <Compile Include="Pages\Users\VerifyOtp.aspx.cs"><DependentUpon>VerifyOtp.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
     <Compile Include="Pages\Users\VerifyOtp.aspx.designer.cs"><DependentUpon>VerifyOtp.aspx</DependentUpon></Compile>
+    <Compile Include="Pages\Users\MenuPermissions.aspx.cs"><DependentUpon>MenuPermissions.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Pages\Users\MenuPermissions.aspx.designer.cs"><DependentUpon>MenuPermissions.aspx</DependentUpon></Compile>
+    <Compile Include="Pages\Users\ChangePassword.aspx.cs"><DependentUpon>ChangePassword.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Pages\Users\ChangePassword.aspx.designer.cs"><DependentUpon>ChangePassword.aspx</DependentUpon></Compile>
     <Compile Include="Pages\Purchases\PurchaseList.aspx.cs"><DependentUpon>PurchaseList.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
     <Compile Include="Pages\Purchases\PurchaseList.aspx.designer.cs"><DependentUpon>PurchaseList.aspx</DependentUpon></Compile>
     <Compile Include="Pages\Purchases\PurchaseCreate.aspx.cs"><DependentUpon>PurchaseCreate.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
@@ -120,6 +127,7 @@
     <Content Include="Templates\OtpEmailTemplate.html" />
     <Content Include="Handlers\PharmacyApi.ashx" />
     <Content Include="Login.aspx" />
+    <Content Include="ForgotPassword.aspx" />
     <Content Include="Logout.aspx" />
     <Content Include="Dashboard.aspx" />
     <Content Include="Pages\Categories\CategoryList.aspx" />
@@ -133,6 +141,8 @@
     <Content Include="Pages\Users\UserList.aspx" />
     <Content Include="Pages\Users\UserForm.aspx" />
     <Content Include="Pages\Users\VerifyOtp.aspx" />
+    <Content Include="Pages\Users\MenuPermissions.aspx" />
+    <Content Include="Pages\Users\ChangePassword.aspx" />
     <Content Include="Pages\Purchases\PurchaseList.aspx" />
     <Content Include="Pages\Purchases\PurchaseCreate.aspx" />
     <Content Include="Pages\Purchases\PurchaseDetail.aspx" />

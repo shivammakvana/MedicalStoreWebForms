@@ -10,5 +10,6 @@ namespace MedicalStoreWebForms
         protected global::System.Web.UI.WebControls.Literal litInitials;
         protected global::System.Web.UI.WebControls.Literal litFullName;
         protected global::System.Web.UI.WebControls.Literal litRole;
+        protected global::System.Web.UI.WebControls.Repeater rptSidebarMenus;
     }
 }

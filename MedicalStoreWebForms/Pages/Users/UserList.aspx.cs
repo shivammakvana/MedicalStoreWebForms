@@ -15,7 +15,8 @@ namespace MedicalStoreWebForms.Pages.Users
 
         private void BindData()
         {
-            var dt = DbHelper.GetDataTable("SELECT UserID, FullName, Username, Email, Phone, Role, IsVerified FROM Users WHERE IsActive = 1 ORDER BY FullName");
+            var dt = DbHelper.GetDataTable(
+                "SELECT UserID, FullName, Username, Email, Phone, Role, IsVerified, IsActive FROM Users ORDER BY IsActive DESC, FullName ASC");
             rptUsers.DataSource = dt;
             rptUsers.DataBind();
             phEmpty.Visible = dt.Rows.Count == 0;
@@ -23,10 +24,21 @@ namespace MedicalStoreWebForms.Pages.Users
 
         protected void rptUsers_ItemCommand(object source, RepeaterCommandEventArgs e)
         {
-            if (e.CommandName == "DeleteUser" && int.TryParse(e.CommandArgument.ToString(), out int id))
+            if (e.CommandName == "DeactivateUser" && int.TryParse(e.CommandArgument.ToString(), out int deactId))
             {
-                DbHelper.ExecuteNonQuery("UPDATE Users SET IsActive = 0 WHERE UserID = @ID", new SqlParameter("@ID", id));
-                ToastHelper.ShowNow(this, "User deleted successfully.", "success");
+                if (deactId == DbHelper.CurrentUserId())
+                {
+                    ToastHelper.ShowNow(this, "You cannot deactivate your own currently logged-in account.", "warning");
+                    return;
+                }
+                DbHelper.ExecuteNonQuery("UPDATE Users SET IsActive = 0 WHERE UserID = @ID", new SqlParameter("@ID", deactId));
+                ToastHelper.ShowNow(this, "User account deactivated. All historical data is preserved.", "success");
+                BindData();
+            }
+            else if (e.CommandName == "ActivateUser" && int.TryParse(e.CommandArgument.ToString(), out int actId))
+            {
+                DbHelper.ExecuteNonQuery("UPDATE Users SET IsActive = 1 WHERE UserID = @ID", new SqlParameter("@ID", actId));
+                ToastHelper.ShowNow(this, "User account re-activated successfully.", "success");
                 BindData();
             }
             else if (e.CommandName == "SendOtp")

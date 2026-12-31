@@ -10,7 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
-    <link href='<%= ResolveUrl("~/Content/theme.css") %>' rel="stylesheet" />
+    <link href="~/Content/theme.css" runat="server" rel="stylesheet" />
     <style>
         body { min-height: 100vh; background: var(--mc-bg); display: flex; }
         .login-wrapper { display: flex; width: 100%; min-height: 100vh; }
@@ -93,14 +93,14 @@
                 </asp:Panel>
 
                 <div class="mb-3">
-                    <label class="form-label" for="txtUsername">Username, Email, or Phone</label>
+                    <label class="form-label" for="txtUsername">Username</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-person"></i></span>
-                        <asp:TextBox ID="txtUsername" runat="server" CssClass="form-control" placeholder="Enter username, email, or phone" />
+                        <asp:TextBox ID="txtUsername" runat="server" CssClass="form-control" placeholder="Enter your username" />
                     </div>
                 </div>
 
-                <div class="mb-4">
+                <div class="mb-2">
                     <label class="form-label" for="txtPassword">Password</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-lock"></i></span>
@@ -109,6 +109,12 @@
                             <i class="bi bi-eye" id="togglePwdIcon"></i>
                         </button>
                     </div>
+                </div>
+
+                <div class="text-end mb-4">
+                    <a href='<%= ResolveUrl("~/ForgotPassword.aspx") %>' class="small text-decoration-none" style="color:var(--mc-primary);font-weight:600;">
+                        Forgot password?
+                    </a>
                 </div>
 
                 <asp:Button ID="btnLogin" runat="server" Text="Sign In" CssClass="btn btn-primary btn-login-submit" OnClick="btnLogin_Click" />

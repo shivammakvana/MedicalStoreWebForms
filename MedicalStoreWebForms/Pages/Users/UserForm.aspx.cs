@@ -17,9 +17,12 @@ namespace MedicalStoreWebForms.Pages.Users
                     hfId.Value = id.ToString();
                     litFormTitle.Text = "Edit User";
                     litPwdHint.Text = "(leave blank to keep current)";
+                    litUsernameHint.Text = "(locked — cannot be updated)";
                     btnSave.Text = "Update User";
                     txtFullName.Text = r["FullName"].ToString();
                     txtUsername.Text = r["Username"]?.ToString() ?? "";
+                    txtUsername.ReadOnly = true;
+                    txtUsername.CssClass = "form-control bg-light";
                     txtEmail.Text = r["Email"]?.ToString() ?? "";
                     txtPhone.Text = r["Phone"]?.ToString() ?? "";
                     txtAddress.Text = r["Address"]?.ToString() ?? "";
@@ -36,13 +39,13 @@ namespace MedicalStoreWebForms.Pages.Users
             string phone = (txtPhone.Text ?? "").Trim();
             string password = txtPassword.Text ?? "";
 
-            if (string.IsNullOrEmpty(fullName) || string.IsNullOrEmpty(username) || string.IsNullOrEmpty(email))
+            int id = int.TryParse(hfId.Value, out int pId) ? pId : 0;
+
+            if (string.IsNullOrEmpty(fullName) || string.IsNullOrEmpty(email) || (id == 0 && string.IsNullOrEmpty(username)))
             {
                 ToastHelper.ShowNow(this, "Full name, username, and email address are required.", "warning");
                 return;
             }
-
-            int id = int.TryParse(hfId.Value, out int pId) ? pId : 0;
 
             if (id == 0)
             {
@@ -52,10 +55,21 @@ namespace MedicalStoreWebForms.Pages.Users
                     return;
                 }
 
-                int exists = Convert.ToInt32(DbHelper.ExecuteScalar(
-                    "SELECT COUNT(*) FROM Users WHERE Email = @Email AND IsActive = 1",
+                // Unique Username check
+                int usernameExists = Convert.ToInt32(DbHelper.ExecuteScalar(
+                    "SELECT COUNT(*) FROM Users WHERE LOWER(Username) = LOWER(@U)",
+                    new SqlParameter("@U", username)));
+                if (usernameExists > 0)
+                {
+                    ToastHelper.ShowNow(this, "This username is already taken. Please choose a different username.", "error");
+                    return;
+                }
+
+                // Unique Email check
+                int emailExists = Convert.ToInt32(DbHelper.ExecuteScalar(
+                    "SELECT COUNT(*) FROM Users WHERE LOWER(Email) = LOWER(@Email)",
                     new SqlParameter("@Email", email)));
-                if (exists > 0)
+                if (emailExists > 0)
                 {
                     ToastHelper.ShowNow(this, "This email address is already registered.", "error");
                     return;
@@ -75,6 +89,17 @@ namespace MedicalStoreWebForms.Pages.Users
                     new SqlParameter("@Role", ddlRole.SelectedValue),
                     new SqlParameter("@Now", DateTime.Now)));
 
+                // Give new Staff user default Dashboard permission
+                if (!string.Equals(ddlRole.SelectedValue, "Admin", StringComparison.OrdinalIgnoreCase))
+                {
+                    DbHelper.ExecuteNonQuery(
+                        @"INSERT INTO UserMenuPermissions (UserID, MenuID, CanAccess, AssignedBy, AssignedAt)
+                          SELECT @UID, MenuID, 1, @AdminID, @Now FROM Menus WHERE MenuKey = 'Dashboard'",
+                        new SqlParameter("@UID", newUserId),
+                        new SqlParameter("@AdminID", DbHelper.CurrentUserId()),
+                        new SqlParameter("@Now", DateTime.Now));
+                }
+
                 var otpRes = EmailOtpService.SendOtp(email, fullName);
                 if (otpRes.Sent)
                     ToastHelper.Set($"User created. A verification OTP has been sent to {email}.", "info");
@@ -85,12 +110,12 @@ namespace MedicalStoreWebForms.Pages.Users
             }
             else
             {
+                // Username is intentionally NOT updated after creation
                 if (!string.IsNullOrEmpty(password))
                 {
                     DbHelper.ExecuteNonQuery(
-                        @"UPDATE Users SET Username=@U, FullName=@F, Phone=@P, Email=@E, Address=@A, Role=@R, PasswordHash=@H WHERE UserID=@ID",
+                        @"UPDATE Users SET FullName=@F, Phone=@P, Email=@E, Address=@A, Role=@R, PasswordHash=@H WHERE UserID=@ID",
                         new SqlParameter("@ID", id),
-                        new SqlParameter("@U", username),
                         new SqlParameter("@F", fullName),
                         new SqlParameter("@P", phone),
                         new SqlParameter("@E", email),
@@ -101,9 +126,8 @@ namespace MedicalStoreWebForms.Pages.Users
                 else
                 {
                     DbHelper.ExecuteNonQuery(
-                        @"UPDATE Users SET Username=@U, FullName=@F, Phone=@P, Email=@E, Address=@A, Role=@R WHERE UserID=@ID",
+                        @"UPDATE Users SET FullName=@F, Phone=@P, Email=@E, Address=@A, Role=@R WHERE UserID=@ID",
                         new SqlParameter("@ID", id),
-                        new SqlParameter("@U", username),
                         new SqlParameter("@F", fullName),
                         new SqlParameter("@P", phone),
                         new SqlParameter("@E", email),

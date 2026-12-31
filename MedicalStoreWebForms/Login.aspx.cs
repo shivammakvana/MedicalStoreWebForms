@@ -10,9 +10,14 @@ namespace MedicalStoreWebForms
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (!IsPostBack && User.Identity != null && User.Identity.IsAuthenticated)
+            if (!IsPostBack)
             {
-                Response.Redirect("~/Dashboard.aspx", true);
+                if (User.Identity != null && User.Identity.IsAuthenticated && Session["UserID"] != null)
+                {
+                    Response.Redirect("~/Dashboard.aspx", true);
+                    return;
+                }
+                ToastHelper.ShowIfPending(this);
             }
         }
 
@@ -32,18 +37,21 @@ namespace MedicalStoreWebForms
             try
             {
                 var row = DbHelper.GetSingleRow(
-                    @"SELECT TOP 1 UserID, FullName, Role, Email, Phone
+                    @"SELECT TOP 1 UserID, FullName, Role, Email, Phone, PasswordHash, IsActive
                       FROM Users
-                      WHERE (Username = @U OR Email = @U OR Phone = @U)
-                        AND PasswordHash = @P
-                        AND IsActive = 1",
-                    new SqlParameter("@U", username),
-                    new SqlParameter("@P", hashed)
+                      WHERE Username = @U",
+                    new SqlParameter("@U", username)
                 );
 
-                if (row == null)
+                if (row == null || !string.Equals(row["PasswordHash"]?.ToString() ?? "", hashed, StringComparison.OrdinalIgnoreCase))
                 {
-                    ShowError("Invalid credentials. Please check your username and password.");
+                    ShowError("Invalid username or password.");
+                    return;
+                }
+
+                if (!Convert.ToBoolean(row["IsActive"]))
+                {
+                    ShowError("Your account has been deactivated. Please contact your administrator.");
                     return;
                 }
 
