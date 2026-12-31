@@ -1,6 +1,5 @@
 using System;
 using System.Data.SqlClient;
-using System.Web.Security;
 using System.Web.UI;
 using MedicalStoreWebForms.Helpers;
 
@@ -12,7 +11,7 @@ namespace MedicalStoreWebForms
         {
             if (!IsPostBack)
             {
-                if (User.Identity != null && User.Identity.IsAuthenticated && Session["UserID"] != null)
+                if (Session["UserID"] != null)
                 {
                     Response.Redirect("~/Dashboard.aspx", true);
                     return;
@@ -60,7 +59,6 @@ namespace MedicalStoreWebForms
                 Session["Role"] = row["Role"].ToString();
                 Session["Email"] = row["Email"]?.ToString() ?? "";
 
-                FormsAuthentication.SetAuthCookie(row["FullName"].ToString(), false);
                 ToastHelper.Set($"Welcome back, {row["FullName"]}!", "success");
                 Response.Redirect("~/Dashboard.aspx", false);
                 Context.ApplicationInstance.CompleteRequest();

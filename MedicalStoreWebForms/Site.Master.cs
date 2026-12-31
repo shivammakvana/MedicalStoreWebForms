@@ -1,7 +1,6 @@
 using System;
 using System.Data;
 using System.Linq;
-using System.Web.Security;
 using System.Web.UI;
 using MedicalStoreWebForms.Helpers;
 
@@ -13,7 +12,6 @@ namespace MedicalStoreWebForms
         {
             if (Session["UserID"] == null)
             {
-                FormsAuthentication.SignOut();
                 Response.Redirect("~/Login.aspx", true);
                 return;
             }
