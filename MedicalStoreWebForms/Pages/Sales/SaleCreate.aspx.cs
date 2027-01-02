@@ -51,7 +51,7 @@ namespace MedicalStoreWebForms.Pages.Sales
                 ddlItem.DataBind();
                 ddlItem.Items.Insert(0, new ListItem("-- Select Medicine --", ""));
 
-                txtBillNo.Text = "INV-" + DateTime.Now.ToString("yyyyMMdd-HHmm");
+                txtBillNo.Text = DbHelper.PreviewNextBillNo();
                 BindLines();
             }
         }
@@ -190,11 +190,12 @@ namespace MedicalStoreWebForms.Pages.Sales
                 {
                     try
                     {
+                        string generatedBillNo = DbHelper.GenerateNextBillNo(con, tx);
                         int saleId = Convert.ToInt32(DbHelper.ExecuteScalar(con, tx,
                             @"INSERT INTO Sales (BillNo, CustomerID, UserID, SaleDate, SubTotal, DiscountPct, DiscountAmt, GSTAmount, TotalAmount, PaymentStatus, Notes, Remarks)
                               OUTPUT INSERTED.SaleID
                               VALUES (@BillNo, @Cust, @Uid, @Dt, @Sub, 0, @Disc, @Gst, @Tot, @Status, @Notes, @Remarks)",
-                            new SqlParameter("@BillNo", DbHelper.DbNullIfEmpty(txtBillNo.Text)),
+                            new SqlParameter("@BillNo", generatedBillNo),
                             new SqlParameter("@Cust", customerId),
                             new SqlParameter("@Uid", userId),
                             new SqlParameter("@Dt", DateTime.Now),
@@ -282,7 +283,7 @@ namespace MedicalStoreWebForms.Pages.Sales
                             new SqlParameter("@Dt", DateTime.Now));
 
                         tx.Commit();
-                        ToastHelper.Set("Sales bill saved successfully.", "success");
+                        ToastHelper.Set($"Sales bill {generatedBillNo} saved successfully.", "success");
                         Response.Redirect($"SaleDetail.aspx?id={saleId}", false);
                         Context.ApplicationInstance.CompleteRequest();
                     }

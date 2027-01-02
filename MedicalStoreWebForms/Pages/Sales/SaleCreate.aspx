@@ -1,15 +1,27 @@
 <%@ Page Title="New Sale Bill" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="SaleCreate.aspx.cs" Inherits="MedicalStoreWebForms.Pages.Sales.SaleCreate" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
+    <!-- Sales Module Navigation Tabs -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div class="d-flex flex-wrap gap-2">
+            <a href="SaleCreate.aspx" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> New Sale Bill</a>
+            <a href="SaleList.aspx" class="btn btn-light-border"><i class="bi bi-receipt me-1"></i> All Bills</a>
+            <a href="SaleList.aspx?status=Due" class="btn btn-light-border"><i class="bi bi-clock-history me-1"></i> Due Bills</a>
+        </div>
+    </div>
+
     <div class="card mb-3">
         <div class="card-header d-flex justify-content-between align-items-center">
             <div class="fw-bold">Customer &amp; Bill Details</div>
-            <a href="SaleList.aspx" class="btn btn-sm btn-light-border"><i class="bi bi-arrow-left me-1"></i> Back to Sales</a>
+            <span class="mc-badge mc-badge-teal"><i class="bi bi-hash"></i> Auto Serial Bill No</span>
         </div>
         <div class="card-body">
             <div class="row g-3">
                 <div class="col-md-4"><label class="form-label">Customer</label><asp:DropDownList ID="ddlCustomer" runat="server" CssClass="form-select" /></div>
-                <div class="col-md-4"><label class="form-label">Bill No</label><asp:TextBox ID="txtBillNo" runat="server" CssClass="form-control" /></div>
+                <div class="col-md-4">
+                    <label class="form-label">Bill No <span class="text-muted fw-normal small">(auto-assigned on save)</span></label>
+                    <asp:TextBox ID="txtBillNo" runat="server" CssClass="form-control bg-light fw-semibold" ReadOnly="true" />
+                </div>
                 <div class="col-md-4"><label class="form-label">Notes</label><asp:TextBox ID="txtNotes" runat="server" CssClass="form-control" placeholder="Optional notes" /></div>
             </div>
         </div>

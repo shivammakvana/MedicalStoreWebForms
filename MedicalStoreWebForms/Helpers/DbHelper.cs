@@ -101,5 +101,41 @@ namespace MedicalStoreWebForms.Helpers
         {
             return string.IsNullOrWhiteSpace(value) ? (object)DBNull.Value : value.Trim();
         }
+
+        public static string GetCurrentFinancialYear(DateTime? date = null)
+        {
+            DateTime d = date ?? DateTime.Now;
+            int startYear = d.Month >= 4 ? d.Year : d.Year - 1;
+            int endYear = startYear + 1;
+            return $"{startYear % 100:D2}-{endYear % 100:D2}";
+        }
+
+        public static string PreviewNextBillNo()
+        {
+            string fy = GetCurrentFinancialYear();
+            string prefix = $"MCP/{fy}/";
+            object maxObj = ExecuteScalar(
+                @"SELECT ISNULL(MAX(TRY_CAST(SUBSTRING(BillNo, LEN(@Prefix) + 1, 20) AS INT)), 0)
+                  FROM Sales
+                  WHERE BillNo LIKE @LikePrefix",
+                new SqlParameter("@Prefix", prefix),
+                new SqlParameter("@LikePrefix", prefix + "%"));
+            int nextNum = (maxObj != null && maxObj != DBNull.Value ? Convert.ToInt32(maxObj) : 0) + 1;
+            return $"{prefix}{nextNum:D5}";
+        }
+
+        public static string GenerateNextBillNo(SqlConnection con, SqlTransaction tx)
+        {
+            string fy = GetCurrentFinancialYear();
+            string prefix = $"MCP/{fy}/";
+            object maxObj = ExecuteScalar(con, tx,
+                @"SELECT ISNULL(MAX(TRY_CAST(SUBSTRING(BillNo, LEN(@Prefix) + 1, 20) AS INT)), 0)
+                  FROM Sales WITH (UPDLOCK, HOLDLOCK)
+                  WHERE BillNo LIKE @LikePrefix",
+                new SqlParameter("@Prefix", prefix),
+                new SqlParameter("@LikePrefix", prefix + "%"));
+            int nextNum = (maxObj != null && maxObj != DBNull.Value ? Convert.ToInt32(maxObj) : 0) + 1;
+            return $"{prefix}{nextNum:D5}";
+        }
     }
 }
