@@ -81,6 +81,9 @@
                     <div class="d-flex justify-content-between mb-1"><span class="text-muted">Sub Total:</span><span>&#8377;<asp:Literal ID="litSubTotal" runat="server" /></span></div>
                     <div class="d-flex justify-content-between mb-1"><span class="text-muted">Discount:</span><span>-&#8377;<asp:Literal ID="litDisc" runat="server" /></span></div>
                     <div class="d-flex justify-content-between mb-1"><span class="text-muted">GST Amount:</span><span>&#8377;<asp:Literal ID="litGST" runat="server" /></span></div>
+                    <asp:PlaceHolder ID="phRoundOff" runat="server" Visible="false">
+                        <div class="d-flex justify-content-between mb-1 small"><span class="text-muted">Round Off:</span><span class="text-muted"><asp:Literal ID="litRoundOff" runat="server" /></span></div>
+                    </asp:PlaceHolder>
                     <div class="d-flex justify-content-between fs-5 fw-bold pt-2 border-top"><span>Grand Total:</span><span style="color:var(--mc-primary);">&#8377;<asp:Literal ID="litTotal" runat="server" /></span></div>
                     <asp:PlaceHolder ID="phSinglePayLine" runat="server" Visible="false">
                         <div class="d-flex justify-content-between small mt-2 text-muted">

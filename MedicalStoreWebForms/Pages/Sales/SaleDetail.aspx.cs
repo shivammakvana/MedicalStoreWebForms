@@ -44,9 +44,15 @@ namespace MedicalStoreWebForms.Pages.Sales
             litDate.Text = Convert.ToDateTime(s["SaleDate"]).ToString("dd MMM yyyy, hh:mm tt");
             litStatus.Text = status;
 
-            litSubTotal.Text = Convert.ToDecimal(s["SubTotal"]).ToString("N2");
-            litDisc.Text = Convert.ToDecimal(s["DiscountAmt"]).ToString("N2");
-            litGST.Text = Convert.ToDecimal(s["GSTAmount"]).ToString("N2");
+            decimal subVal = Convert.ToDecimal(s["SubTotal"]);
+            decimal discVal = Convert.ToDecimal(s["DiscountAmt"]);
+            decimal gstVal = Convert.ToDecimal(s["GSTAmount"]);
+            decimal roundOff = Math.Round(total - (subVal - discVal + gstVal), 2);
+            litSubTotal.Text = subVal.ToString("N2");
+            litDisc.Text = discVal.ToString("N2");
+            litGST.Text = gstVal.ToString("N2");
+            phRoundOff.Visible = Math.Abs(roundOff) >= 0.01m;
+            litRoundOff.Text = (roundOff < 0 ? "-₹" : "₹") + Math.Abs(roundOff).ToString("N2");
             litTotal.Text = total.ToString("N2");
 
             litSummaryTotal.Text = total.ToString("N2");

@@ -22,14 +22,69 @@ namespace MedicalStoreWebForms.Handlers
 
             try
             {
+                if (action == "searchitems")
+                {
+                    string q = (context.Request.QueryString["q"] ?? "").Trim();
+                    string likeQ = "%" + q + "%";
+                    var dt = DbHelper.GetDataTable(
+                        @"SELECT TOP 30
+                                 i.ItemId,
+                                 ISNULL(i.ItemCode, '') AS ItemCode,
+                                 i.ItemName,
+                                 ISNULL(i.Unit, 'Strip') AS Unit,
+                                 ISNULL(i.GSTPercent, 0) AS GSTPercent,
+                                 ISNULL(i.PackSize, 1) AS PackSize,
+                                 ISNULL(i.SaleType, 'Both') AS SaleType,
+                                 ISNULL(c.CategoryName, '') AS CategoryName,
+                                 ISNULL((SELECT SUM(b.StripQty) FROM ItemBatches b WHERE b.ItemId = i.ItemId AND b.IsActive = 1), 0) AS TotalStripStock,
+                                 ISNULL((SELECT SUM(b.LooseQty) FROM ItemBatches b WHERE b.ItemId = i.ItemId AND b.IsActive = 1), 0) AS TotalLooseStock
+                          FROM Items i
+                          LEFT JOIN Categories c ON c.CategoryID = i.CategoryID
+                          WHERE i.IsActive = 1
+                            AND (@Q = '' OR i.ItemName LIKE @LikeQ OR ISNULL(i.ItemCode, '') LIKE @LikeQ)
+                          ORDER BY
+                            CASE WHEN ISNULL((SELECT SUM(b.StripQty + b.LooseQty) FROM ItemBatches b WHERE b.ItemId = i.ItemId AND b.IsActive = 1), 0) > 0 THEN 0 ELSE 1 END,
+                            i.ItemName ASC",
+                        new SqlParameter("@Q", q),
+                        new SqlParameter("@LikeQ", likeQ));
+
+                    var list = new List<object>();
+                    foreach (DataRow r in dt.Rows)
+                    {
+                        int ps = Convert.ToInt32(r["PackSize"]);
+                        if (ps <= 0) ps = 1;
+                        list.Add(new
+                        {
+                            itemId = Convert.ToInt32(r["ItemId"]),
+                            itemCode = r["ItemCode"].ToString(),
+                            itemName = r["ItemName"].ToString(),
+                            unit = r["Unit"].ToString(),
+                            gstPercent = Convert.ToDecimal(r["GSTPercent"]),
+                            packSize = ps,
+                            saleType = r["SaleType"].ToString(),
+                            categoryName = r["CategoryName"].ToString(),
+                            totalStripStock = Convert.ToInt32(r["TotalStripStock"]),
+                            totalLooseStock = Convert.ToInt32(r["TotalLooseStock"])
+                        });
+                    }
+                    context.Response.Write(js.Serialize(list));
+                    return;
+                }
+
                 if (action == "getbatches" && int.TryParse(context.Request.QueryString["itemId"], out int itemId))
                 {
-                    var dt = DbHelper.GetDataTable(
-                        @"SELECT BatchId, BatchNo, StripQty, LooseQty, SaleRate, LooseSaleRate, MRP, ExpiryDate
-                          FROM ItemBatches
-                          WHERE ItemId = @ID AND IsActive = 1 AND (StripQty > 0 OR LooseQty > 0)
-                          ORDER BY ExpiryDate ASC, BatchId DESC",
-                        new SqlParameter("@ID", itemId));
+                    bool inStockOnly = (context.Request.QueryString["inStockOnly"] ?? "1") != "0";
+                    string sql = inStockOnly
+                        ? @"SELECT BatchId, BatchNo, StripQty, LooseQty, PurchaseRate, SaleRate, LooseSaleRate, MRP, ExpiryDate
+                            FROM ItemBatches
+                            WHERE ItemId = @ID AND IsActive = 1 AND (StripQty > 0 OR LooseQty > 0)
+                            ORDER BY ExpiryDate ASC, BatchId DESC"
+                        : @"SELECT BatchId, BatchNo, StripQty, LooseQty, PurchaseRate, SaleRate, LooseSaleRate, MRP, ExpiryDate
+                            FROM ItemBatches
+                            WHERE ItemId = @ID AND IsActive = 1
+                            ORDER BY ExpiryDate ASC, BatchId DESC";
+
+                    var dt = DbHelper.GetDataTable(sql, new SqlParameter("@ID", itemId));
 
                     var list = new List<object>();
                     foreach (DataRow r in dt.Rows)
@@ -40,10 +95,12 @@ namespace MedicalStoreWebForms.Handlers
                             batchNo = r["BatchNo"]?.ToString() ?? "",
                             stripQty = Convert.ToInt32(r["StripQty"]),
                             looseQty = Convert.ToInt32(r["LooseQty"]),
+                            purchaseRate = Convert.ToDecimal(r["PurchaseRate"]),
                             saleRate = Convert.ToDecimal(r["SaleRate"]),
                             looseSaleRate = Convert.ToDecimal(r["LooseSaleRate"]),
                             mrp = Convert.ToDecimal(r["MRP"]),
-                            expiry = r["ExpiryDate"] == DBNull.Value ? "" : Convert.ToDateTime(r["ExpiryDate"]).ToString("MMM yyyy")
+                            expiry = r["ExpiryDate"] == DBNull.Value ? "" : Convert.ToDateTime(r["ExpiryDate"]).ToString("MM/yy"),
+                            expiryFull = r["ExpiryDate"] == DBNull.Value ? "" : Convert.ToDateTime(r["ExpiryDate"]).ToString("MM/yyyy")
                         });
                     }
                     context.Response.Write(js.Serialize(list));
@@ -53,7 +110,7 @@ namespace MedicalStoreWebForms.Handlers
                 if (action == "getitemdetails" && int.TryParse(context.Request.QueryString["itemId"], out int detailId))
                 {
                     var r = DbHelper.GetSingleRow(
-                        "SELECT ItemId, ItemName, GSTPercent, PackSize, SaleType FROM Items WHERE ItemId = @ID",
+                        "SELECT ItemId, ItemName, ISNULL(Unit,'Strip') AS Unit, GSTPercent, PackSize, SaleType FROM Items WHERE ItemId = @ID",
                         new SqlParameter("@ID", detailId));
                     if (r == null)
                     {
@@ -64,6 +121,7 @@ namespace MedicalStoreWebForms.Handlers
                     {
                         itemId = Convert.ToInt32(r["ItemId"]),
                         itemName = r["ItemName"].ToString(),
+                        unit = r["Unit"].ToString(),
                         gstPercent = Convert.ToDecimal(r["GSTPercent"]),
                         packSize = Convert.ToInt32(r["PackSize"]),
                         saleType = r["SaleType"]?.ToString() ?? "Both"

@@ -14,6 +14,8 @@ namespace MedicalStoreWebForms.Pages.Sales
         protected global::System.Web.UI.WebControls.Literal litSubTotal;
         protected global::System.Web.UI.WebControls.Literal litDisc;
         protected global::System.Web.UI.WebControls.Literal litGST;
+        protected global::System.Web.UI.WebControls.PlaceHolder phRoundOff;
+        protected global::System.Web.UI.WebControls.Literal litRoundOff;
         protected global::System.Web.UI.WebControls.Literal litTotal;
         protected global::System.Web.UI.WebControls.PlaceHolder phSinglePayLine;
         protected global::System.Web.UI.WebControls.Literal litSinglePayMode;
