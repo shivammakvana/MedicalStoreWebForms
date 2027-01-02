@@ -3,7 +3,10 @@ namespace MedicalStoreWebForms.Pages.Sales
     public partial class SaleCreate
     {
         protected global::System.Web.UI.WebControls.DropDownList ddlCustomer;
-        protected global::System.Web.UI.WebControls.HiddenField hfQuickCustomerId;
+        protected global::System.Web.UI.WebControls.DropDownList ddlNewCustTitle;
+        protected global::System.Web.UI.WebControls.TextBox txtNewCustName;
+        protected global::System.Web.UI.WebControls.TextBox txtNewCustPhone;
+        protected global::System.Web.UI.WebControls.TextBox txtNewCustAddress;
         protected global::System.Web.UI.WebControls.TextBox txtBillNo;
         protected global::System.Web.UI.WebControls.TextBox txtNotes;
         protected global::System.Web.UI.WebControls.Button btnAddItem;

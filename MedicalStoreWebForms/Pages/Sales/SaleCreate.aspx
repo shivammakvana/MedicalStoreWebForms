@@ -18,20 +18,50 @@
         <div class="card-body">
             <div class="row g-3">
                 <div class="col-md-4">
-                    <label class="form-label">Customer</label>
-                    <div class="input-group">
-                        <asp:DropDownList ID="ddlCustomer" runat="server" CssClass="form-select" />
-                        <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#quickCustomerModal" title="Quick Add Customer">
-                            <i class="bi bi-person-plus"></i> New
-                        </button>
-                    </div>
-                    <asp:HiddenField ID="hfQuickCustomerId" runat="server" />
+                    <label class="form-label" for="ddlCustomer">Customer</label>
+                    <asp:DropDownList ID="ddlCustomer" runat="server" CssClass="form-select" />
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label">Bill No <span class="text-muted fw-normal small">(auto-assigned on save)</span></label>
+                    <label class="form-label" for="txtBillNo">Bill No <span class="text-muted fw-normal small">(auto-assigned on save)</span></label>
                     <asp:TextBox ID="txtBillNo" runat="server" CssClass="form-control bg-light fw-semibold" ReadOnly="true" />
                 </div>
-                <div class="col-md-4"><label class="form-label">Notes</label><asp:TextBox ID="txtNotes" runat="server" CssClass="form-control" placeholder="Optional notes" /></div>
+                <div class="col-md-4">
+                    <label class="form-label" for="txtNotes">Notes</label>
+                    <asp:TextBox ID="txtNotes" runat="server" CssClass="form-control" placeholder="Optional notes" />
+                </div>
+            </div>
+
+            <!-- Inline New Customer Box (visible when Walk-in Customer is selected) -->
+            <div id="newCustomerBox" class="mt-3 p-3 rounded-3" style="background:#F8FAFC;border:1px solid var(--mc-border);">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="small fw-semibold" style="color:var(--mc-primary);">
+                        <i class="bi bi-person-plus me-1"></i> New Customer Details
+                    </div>
+                    <span class="text-muted" style="font-size:11.5px;">Fill to save customer automatically with this bill (leave blank for plain Walk-in)</span>
+                </div>
+                <div class="row g-2">
+                    <div class="col-6 col-md-2">
+                        <label class="form-label small mb-1" for="ddlNewCustTitle">Title</label>
+                        <asp:DropDownList ID="ddlNewCustTitle" runat="server" CssClass="form-select form-select-sm">
+                            <asp:ListItem Text="—" Value="" />
+                            <asp:ListItem Text="Mr." Value="Mr." />
+                            <asp:ListItem Text="Ms." Value="Ms." />
+                            <asp:ListItem Text="Dr." Value="Dr." />
+                        </asp:DropDownList>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <label class="form-label small mb-1" for="txtNewCustName">Customer Name</label>
+                        <asp:TextBox ID="txtNewCustName" runat="server" CssClass="form-control form-control-sm" placeholder="e.g., Shivam Makvana" />
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <label class="form-label small mb-1" for="txtNewCustPhone">Mobile Number</label>
+                        <asp:TextBox ID="txtNewCustPhone" runat="server" CssClass="form-control form-control-sm" placeholder="10-digit mobile number" />
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <label class="form-label small mb-1" for="txtNewCustAddress">Address</label>
+                        <asp:TextBox ID="txtNewCustAddress" runat="server" CssClass="form-control form-control-sm" placeholder="Optional address" />
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -116,113 +146,17 @@
             </div>
         </div>
     </div>
-
-    <!-- Quick Add Customer Modal -->
-    <div class="modal fade" id="quickCustomerModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow-lg" style="border-radius:14px;">
-                <div class="modal-header border-bottom">
-                    <div>
-                        <h6 class="modal-title fw-bold mb-0"><i class="bi bi-person-plus me-1" style="color:var(--mc-primary);"></i> Quick Add Customer</h6>
-                        <div class="text-muted small">Save and auto-select without losing current bill items</div>
-                    </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <div class="row g-3">
-                        <div class="col-4">
-                            <label class="form-label" for="qcTitle">Title</label>
-                            <select id="qcTitle" class="form-select">
-                                <option value="">—</option>
-                                <option value="Mr.">Mr.</option>
-                                <option value="Ms.">Ms.</option>
-                                <option value="Dr.">Dr.</option>
-                            </select>
-                        </div>
-                        <div class="col-8">
-                            <label class="form-label" for="qcName">Customer Name *</label>
-                            <input type="text" id="qcName" class="form-control" placeholder="e.g., Rahul Mehta" />
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label" for="qcPhone">Phone Number</label>
-                            <input type="text" id="qcPhone" class="form-control" placeholder="Optional phone number" />
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label" for="qcAddress">Address</label>
-                            <input type="text" id="qcAddress" class="form-control" placeholder="Optional address" />
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer border-top">
-                    <button type="button" class="btn btn-light-border" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-primary px-4" id="btnQuickSaveCustomer">
-                        <i class="bi bi-check-lg me-1"></i> Save &amp; Select
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="ScriptContent" runat="server">
     <script>
         (function () {
-            const btnSave = document.getElementById('btnQuickSaveCustomer');
             const ddl = document.getElementById('ddlCustomer');
-            const hf = document.getElementById('hfQuickCustomerId');
-
-            // Clear hidden override when user manually picks a different customer
-            ddl?.addEventListener('change', function () {
-                if (hf) hf.value = ddl.value || '';
-            });
-
-            btnSave?.addEventListener('click', async function () {
-                const title = document.getElementById('qcTitle').value.trim();
-                const name = document.getElementById('qcName').value.trim();
-                const phone = document.getElementById('qcPhone').value.trim();
-                const address = document.getElementById('qcAddress').value.trim();
-
-                if (!name) {
-                    showToast('Please enter the customer name.', 'warning');
-                    document.getElementById('qcName').focus();
-                    return;
-                }
-
-                btnSave.disabled = true;
-                try {
-                    const res = await fetch('<%= ResolveUrl("~/Handlers/PharmacyApi.ashx?action=quickaddcustomer") %>', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ title, name, phone, address })
-                    });
-                    const data = await res.json();
-                    if (!data.success) {
-                        showToast(data.message || 'Could not add customer.', 'error');
-                        return;
-                    }
-
-                    const opt = document.createElement('option');
-                    opt.value = data.customerId;
-                    opt.textContent = data.fullName;
-                    opt.selected = true;
-                    ddl.appendChild(opt);
-                    ddl.value = String(data.customerId);
-                    if (hf) hf.value = String(data.customerId);
-
-                    document.getElementById('qcTitle').value = '';
-                    document.getElementById('qcName').value = '';
-                    document.getElementById('qcPhone').value = '';
-                    document.getElementById('qcAddress').value = '';
-
-                    const modalEl = document.getElementById('quickCustomerModal');
-                    bootstrap.Modal.getInstance(modalEl)?.hide();
-                    showToast('Customer added and selected.', 'success');
-                } catch (err) {
-                    showToast('Network error while adding customer.', 'error');
-                } finally {
-                    btnSave.disabled = false;
-                }
-            });
+            const box = document.getElementById('newCustomerBox');
+            if (!ddl || !box) return;
+            const syncBox = () => { box.style.display = ddl.value ? 'none' : 'block'; };
+            ddl.addEventListener('change', syncBox);
+            syncBox();
         })();
     </script>
 </asp:Content>

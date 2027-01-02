@@ -49,10 +49,6 @@ namespace MedicalStoreWebForms.Pages.Sales
                 txtBillNo.Text = DbHelper.PreviewNextBillNo();
                 BindLines();
             }
-            else
-            {
-                EnsureQuickCustomerInDropdown();
-            }
         }
 
         private void LoadCustomers()
@@ -63,21 +59,6 @@ namespace MedicalStoreWebForms.Pages.Sales
             ddlCustomer.DataValueField = "CustomerID";
             ddlCustomer.DataBind();
             ddlCustomer.Items.Insert(0, new ListItem("Walk-in Customer", ""));
-        }
-
-        private void EnsureQuickCustomerInDropdown()
-        {
-            if (int.TryParse(hfQuickCustomerId.Value, out int qId) && qId > 0)
-            {
-                if (ddlCustomer.Items.FindByValue(qId.ToString()) == null)
-                {
-                    LoadCustomers();
-                }
-                if (ddlCustomer.Items.FindByValue(qId.ToString()) != null)
-                {
-                    ddlCustomer.SelectedValue = qId.ToString();
-                }
-            }
         }
 
         protected void ddlItem_SelectedIndexChanged(object sender, EventArgs e)
@@ -198,11 +179,11 @@ namespace MedicalStoreWebForms.Pages.Sales
                 return;
             }
 
-            object customerId = DBNull.Value;
-            if (int.TryParse(hfQuickCustomerId.Value, out int qCid) && qCid > 0)
-                customerId = qCid;
-            else if (int.TryParse(ddlCustomer.SelectedValue, out int cid) && cid > 0)
-                customerId = cid;
+            int existingCustomerId = int.TryParse(ddlCustomer.SelectedValue, out int cid) ? cid : 0;
+            string newCustTitle = (ddlNewCustTitle.SelectedValue ?? "").Trim();
+            string newCustName = (txtNewCustName.Text ?? "").Trim();
+            string newCustPhone = (txtNewCustPhone.Text ?? "").Trim();
+            string newCustAddress = (txtNewCustAddress.Text ?? "").Trim();
             int userId = DbHelper.CurrentUserId();
             string paymentMode = ddlPaymentMode.SelectedValue;
             string status = paymentMode == "Credit" ? "Credit" : "Paid";
@@ -218,6 +199,27 @@ namespace MedicalStoreWebForms.Pages.Sales
                 {
                     try
                     {
+                        object customerId = existingCustomerId > 0 ? (object)existingCustomerId : DBNull.Value;
+                        if (existingCustomerId <= 0 && !string.IsNullOrEmpty(newCustName))
+                        {
+                            var nameParts = newCustName.Split(new[] { ' ' }, 2);
+                            string firstName = nameParts[0];
+                            string lastName = nameParts.Length > 1 ? nameParts[1] : "";
+
+                            int createdCustomerId = Convert.ToInt32(DbHelper.ExecuteScalar(con, tx,
+                                @"INSERT INTO Customers (Title, FirstName, LastName, Phone, Address, CreatedAt)
+                                  OUTPUT INSERTED.CustomerID
+                                  VALUES (@T, @F, @L, @P, @A, @Now)",
+                                new SqlParameter("@T", DbHelper.DbNullIfEmpty(newCustTitle)),
+                                new SqlParameter("@F", firstName),
+                                new SqlParameter("@L", DbHelper.DbNullIfEmpty(lastName)),
+                                new SqlParameter("@P", DbHelper.DbNullIfEmpty(newCustPhone)),
+                                new SqlParameter("@A", DbHelper.DbNullIfEmpty(newCustAddress)),
+                                new SqlParameter("@Now", DateTime.Now)));
+
+                            customerId = createdCustomerId;
+                        }
+
                         string generatedBillNo = DbHelper.GenerateNextBillNo(con, tx);
                         int saleId = Convert.ToInt32(DbHelper.ExecuteScalar(con, tx,
                             @"INSERT INTO Sales (BillNo, CustomerID, UserID, SaleDate, SubTotal, DiscountPct, DiscountAmt, GSTAmount, TotalAmount, PaymentStatus, Notes, Remarks)
