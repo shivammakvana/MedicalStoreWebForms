@@ -38,12 +38,7 @@ namespace MedicalStoreWebForms.Pages.Sales
         {
             if (!IsPostBack)
             {
-                ddlCustomer.DataSource = DbHelper.GetDataTable(
-                    "SELECT CustomerID, LTRIM(RTRIM(ISNULL(FirstName,'') + ' ' + ISNULL(LastName,''))) AS FullName FROM Customers ORDER BY FirstName");
-                ddlCustomer.DataTextField = "FullName";
-                ddlCustomer.DataValueField = "CustomerID";
-                ddlCustomer.DataBind();
-                ddlCustomer.Items.Insert(0, new ListItem("Walk-in Customer", ""));
+                LoadCustomers();
 
                 ddlItem.DataSource = DbHelper.GetDataTable("SELECT ItemId, ItemName FROM Items WHERE IsActive = 1 ORDER BY ItemName");
                 ddlItem.DataTextField = "ItemName";
@@ -53,6 +48,35 @@ namespace MedicalStoreWebForms.Pages.Sales
 
                 txtBillNo.Text = DbHelper.PreviewNextBillNo();
                 BindLines();
+            }
+            else
+            {
+                EnsureQuickCustomerInDropdown();
+            }
+        }
+
+        private void LoadCustomers()
+        {
+            ddlCustomer.DataSource = DbHelper.GetDataTable(
+                "SELECT CustomerID, LTRIM(RTRIM(ISNULL(Title,'') + ' ' + ISNULL(FirstName,'') + ' ' + ISNULL(LastName,''))) AS FullName FROM Customers ORDER BY FirstName");
+            ddlCustomer.DataTextField = "FullName";
+            ddlCustomer.DataValueField = "CustomerID";
+            ddlCustomer.DataBind();
+            ddlCustomer.Items.Insert(0, new ListItem("Walk-in Customer", ""));
+        }
+
+        private void EnsureQuickCustomerInDropdown()
+        {
+            if (int.TryParse(hfQuickCustomerId.Value, out int qId) && qId > 0)
+            {
+                if (ddlCustomer.Items.FindByValue(qId.ToString()) == null)
+                {
+                    LoadCustomers();
+                }
+                if (ddlCustomer.Items.FindByValue(qId.ToString()) != null)
+                {
+                    ddlCustomer.SelectedValue = qId.ToString();
+                }
             }
         }
 
@@ -174,7 +198,11 @@ namespace MedicalStoreWebForms.Pages.Sales
                 return;
             }
 
-            object customerId = int.TryParse(ddlCustomer.SelectedValue, out int cid) ? (object)cid : DBNull.Value;
+            object customerId = DBNull.Value;
+            if (int.TryParse(hfQuickCustomerId.Value, out int qCid) && qCid > 0)
+                customerId = qCid;
+            else if (int.TryParse(ddlCustomer.SelectedValue, out int cid) && cid > 0)
+                customerId = cid;
             int userId = DbHelper.CurrentUserId();
             string paymentMode = ddlPaymentMode.SelectedValue;
             string status = paymentMode == "Credit" ? "Credit" : "Paid";

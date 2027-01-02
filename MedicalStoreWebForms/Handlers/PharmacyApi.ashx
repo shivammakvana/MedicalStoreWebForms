@@ -76,8 +76,10 @@ namespace MedicalStoreWebForms.Handlers
                     using (var reader = new StreamReader(context.Request.InputStream))
                     {
                         var body = js.Deserialize<Dictionary<string, string>>(reader.ReadToEnd()) ?? new Dictionary<string, string>();
+                        string title = body.ContainsKey("title") ? (body["title"] ?? "").Trim() : "";
                         string name = body.ContainsKey("name") ? (body["name"] ?? "").Trim() : "";
                         string phone = body.ContainsKey("phone") ? (body["phone"] ?? "").Trim() : "";
+                        string address = body.ContainsKey("address") ? (body["address"] ?? "").Trim() : "";
                         if (string.IsNullOrEmpty(name))
                         {
                             context.Response.Write(js.Serialize(new { success = false, message = "Customer name is required." }));
@@ -88,15 +90,18 @@ namespace MedicalStoreWebForms.Handlers
                         string last = parts.Length > 1 ? parts[1] : "";
 
                         int cid = Convert.ToInt32(DbHelper.ExecuteScalar(
-                            @"INSERT INTO Customers (FirstName, LastName, Phone, CreatedAt)
+                            @"INSERT INTO Customers (Title, FirstName, LastName, Phone, Address, CreatedAt)
                               OUTPUT INSERTED.CustomerID
-                              VALUES (@F, @L, @P, @Now)",
+                              VALUES (@T, @F, @L, @P, @A, @Now)",
+                            new SqlParameter("@T", DbHelper.DbNullIfEmpty(title)),
                             new SqlParameter("@F", first),
                             new SqlParameter("@L", DbHelper.DbNullIfEmpty(last)),
                             new SqlParameter("@P", DbHelper.DbNullIfEmpty(phone)),
+                            new SqlParameter("@A", DbHelper.DbNullIfEmpty(address)),
                             new SqlParameter("@Now", DateTime.Now)));
 
-                        context.Response.Write(js.Serialize(new { success = true, customerId = cid, fullName = name }));
+                        string display = string.IsNullOrEmpty(title) ? name : (title + " " + name);
+                        context.Response.Write(js.Serialize(new { success = true, customerId = cid, fullName = display }));
                         return;
                     }
                 }
