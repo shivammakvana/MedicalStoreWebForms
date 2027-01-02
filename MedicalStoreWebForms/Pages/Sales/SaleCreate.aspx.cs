@@ -114,10 +114,44 @@ namespace MedicalStoreWebForms.Pages.Sales
                 return;
             }
 
-            var b = DbHelper.GetSingleRow("SELECT BatchNo, MRP FROM ItemBatches WHERE BatchId = @ID", new SqlParameter("@ID", batchId));
+            var b = DbHelper.GetSingleRow("SELECT BatchNo, MRP, StripQty, LooseQty FROM ItemBatches WHERE BatchId = @ID", new SqlParameter("@ID", batchId));
             decimal rate = decimal.TryParse(txtRate.Text, out decimal r) ? r : 0;
             decimal discPct = decimal.TryParse(txtDisc.Text, out decimal d) ? d : 0;
             decimal gstPct = decimal.TryParse(txtGST.Text, out decimal g) ? g : 0;
+
+            if (rate < 0)
+            {
+                ToastHelper.ShowNow(this, "Rate cannot be negative.", "warning");
+                return;
+            }
+            if (discPct < 0 || discPct > 100)
+            {
+                ToastHelper.ShowNow(this, "Discount % must be between 0 and 100.", "warning");
+                return;
+            }
+            if (gstPct < 0 || gstPct > 100)
+            {
+                ToastHelper.ShowNow(this, "GST % must be between 0 and 100.", "warning");
+                return;
+            }
+
+            if (b != null)
+            {
+                int availStrip = Convert.ToInt32(b["StripQty"]);
+                int availLoose = Convert.ToInt32(b["LooseQty"]);
+                int packSize = Convert.ToInt32(DbHelper.ExecuteScalar("SELECT ISNULL(PackSize, 1) FROM Items WHERE ItemId = @ID", new SqlParameter("@ID", itemId)));
+                if (packSize <= 0) packSize = 1;
+                int alreadyUsedSameBatch = Lines.Where(x => x.BatchId == batchId)
+                    .Sum(x => x.SaleMode == "Strip" ? x.Quantity * packSize : x.Quantity);
+                int requestedUnits = ddlMode.SelectedValue == "Strip" ? qty * packSize : qty;
+                int totalAvailableUnits = (availStrip * packSize) + availLoose;
+
+                if (alreadyUsedSameBatch + requestedUnits > totalAvailableUnits)
+                {
+                    ToastHelper.ShowNow(this, $"Insufficient stock for batch {b["BatchNo"]}. Available: {availStrip} strip(s), {availLoose} loose unit(s).", "warning");
+                    return;
+                }
+            }
 
             decimal gross = rate * qty;
             decimal discAmt = gross * discPct / 100m;
@@ -209,6 +243,11 @@ namespace MedicalStoreWebForms.Pages.Sales
                 }
 
                 decimal sumPaid = payments.Sum(p => p.Item2);
+                if (sumPaid <= 0)
+                {
+                    ToastHelper.ShowNow(this, "Please enter at least one payment amount for Split Payment, or select Credit (Due).", "warning");
+                    return;
+                }
                 if (sumPaid > total + 0.01m)
                 {
                     ToastHelper.ShowNow(this, $"Total split payment (₹{sumPaid:N2}) cannot exceed the bill total (₹{total:N2}).", "warning");
@@ -294,6 +333,13 @@ namespace MedicalStoreWebForms.Pages.Sales
                                     stripQty -= stripsNeeded;
                                     looseQty = (stripsNeeded * packSize) - needed;
                                 }
+                            }
+
+                            if (stripQty < 0 || looseQty < 0)
+                            {
+                                tx.Rollback();
+                                ToastHelper.ShowNow(this, $"Insufficient stock for {l.ItemName} (Batch {l.BatchNo}). Please adjust quantity.", "error");
+                                return;
                             }
 
                             DbHelper.ExecuteNonQuery(con, tx,
