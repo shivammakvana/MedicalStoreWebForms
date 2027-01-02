@@ -80,6 +80,23 @@ namespace MedicalStoreWebForms.Pages.Sales
             rptPayments.DataBind();
             litPayCount.Text = dtPay.Rows.Count.ToString();
             phNoPayments.Visible = dtPay.Rows.Count == 0;
+
+            // Smart visibility: hide Payment History for simple single full-payment bills;
+            // show (on screen & print) for split payments (>= 2 entries) or partial/due bills (BalanceDue > 0).
+            bool showHistory = (dtPay.Rows.Count > 1) || (BalanceDue > 0.009m);
+            pnlPaymentHistory.Visible = showHistory;
+            phBalanceLines.Visible = showHistory;
+            phSinglePayLine.Visible = !showHistory;
+            if (!showHistory && dtPay.Rows.Count == 1)
+            {
+                string m = dtPay.Rows[0]["PaymentMode"]?.ToString() ?? "Cash";
+                string r = dtPay.Rows[0]["TransactionRef"]?.ToString() ?? "";
+                litSinglePayMode.Text = (string.IsNullOrEmpty(r) || r == "—") ? m : $"{m} ({r})";
+            }
+            else if (!showHistory)
+            {
+                litSinglePayMode.Text = "Paid";
+            }
         }
 
         protected void btnSavePayment_Click(object sender, EventArgs e)

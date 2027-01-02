@@ -186,11 +186,43 @@ namespace MedicalStoreWebForms.Pages.Sales
             string newCustAddress = (txtNewCustAddress.Text ?? "").Trim();
             int userId = DbHelper.CurrentUserId();
             string paymentMode = ddlPaymentMode.SelectedValue;
-            string status = paymentMode == "Credit" ? "Credit" : "Paid";
             decimal subTotal = list.Sum(x => x.SaleRate * x.Quantity);
             decimal discTotal = list.Sum(x => x.DiscountAmt);
             decimal gstTotal = list.Sum(x => x.GSTAmount);
-            decimal total = subTotal - discTotal + gstTotal;
+            decimal total = Math.Round(subTotal - discTotal + gstTotal, 2);
+
+            // Build payment entries list (single or split)
+            var payments = new List<Tuple<string, decimal, string>>();
+            if (paymentMode == "Split")
+            {
+                string[] modes = Request.Form.GetValues("splitMode") ?? new string[0];
+                string[] amounts = Request.Form.GetValues("splitAmount") ?? new string[0];
+                string[] refs = Request.Form.GetValues("splitRef") ?? new string[0];
+
+                for (int i = 0; i < Math.Min(modes.Length, amounts.Length); i++)
+                {
+                    if (decimal.TryParse(amounts[i], out decimal amt) && amt > 0)
+                    {
+                        string rNote = i < refs.Length ? (refs[i] ?? "").Trim() : "";
+                        payments.Add(Tuple.Create(modes[i], Math.Round(amt, 2), rNote));
+                    }
+                }
+
+                decimal sumPaid = payments.Sum(p => p.Item2);
+                if (sumPaid > total + 0.01m)
+                {
+                    ToastHelper.ShowNow(this, $"Total split payment (₹{sumPaid:N2}) cannot exceed the bill total (₹{total:N2}).", "warning");
+                    return;
+                }
+            }
+            else if (paymentMode != "Credit")
+            {
+                payments.Add(Tuple.Create(paymentMode, total, (txtRef.Text ?? "").Trim()));
+            }
+
+            decimal totalPaid = payments.Sum(p => p.Item2);
+            string status = totalPaid >= total - 0.009m && total > 0 ? "Paid"
+                : (totalPaid > 0 ? "Partial" : (total == 0 ? "Paid" : "Credit"));
 
             using (var con = new SqlConnection(DbHelper.ConnStr))
             {
@@ -303,14 +335,17 @@ namespace MedicalStoreWebForms.Pages.Sales
                                 new SqlParameter("@Uid", userId));
                         }
 
-                        DbHelper.ExecuteNonQuery(con, tx,
-                            @"INSERT INTO SalePayments (SaleID, PaymentMode, Amount, TransactionRef, PaidAt)
-                              VALUES (@SaleId, @Mode, @Amt, @Ref, @Dt)",
-                            new SqlParameter("@SaleId", saleId),
-                            new SqlParameter("@Mode", paymentMode),
-                            new SqlParameter("@Amt", paymentMode == "Credit" ? 0m : total),
-                            new SqlParameter("@Ref", DbHelper.DbNullIfEmpty(txtRef.Text)),
-                            new SqlParameter("@Dt", DateTime.Now));
+                        foreach (var pay in payments)
+                        {
+                            DbHelper.ExecuteNonQuery(con, tx,
+                                @"INSERT INTO SalePayments (SaleID, PaymentMode, Amount, TransactionRef, PaidAt)
+                                  VALUES (@SaleId, @Mode, @Amt, @Ref, @Dt)",
+                                new SqlParameter("@SaleId", saleId),
+                                new SqlParameter("@Mode", pay.Item1),
+                                new SqlParameter("@Amt", pay.Item2),
+                                new SqlParameter("@Ref", DbHelper.DbNullIfEmpty(pay.Item3)),
+                                new SqlParameter("@Dt", DateTime.Now));
+                        }
 
                         tx.Commit();
                         ToastHelper.Set($"Sales bill {generatedBillNo} saved successfully.", "success");

@@ -82,15 +82,22 @@
                     <div class="d-flex justify-content-between mb-1"><span class="text-muted">Discount:</span><span>-&#8377;<asp:Literal ID="litDisc" runat="server" /></span></div>
                     <div class="d-flex justify-content-between mb-1"><span class="text-muted">GST Amount:</span><span>&#8377;<asp:Literal ID="litGST" runat="server" /></span></div>
                     <div class="d-flex justify-content-between fs-5 fw-bold pt-2 border-top"><span>Grand Total:</span><span style="color:var(--mc-primary);">&#8377;<asp:Literal ID="litTotal" runat="server" /></span></div>
-                    <div class="d-flex justify-content-between small mt-2 text-success"><span>Paid Amount:</span><strong>&#8377;<asp:Literal ID="litReceiptPaid" runat="server" /></strong></div>
-                    <div class="d-flex justify-content-between small text-danger"><span>Balance Due:</span><strong>&#8377;<asp:Literal ID="litReceiptDue" runat="server" /></strong></div>
+                    <asp:PlaceHolder ID="phSinglePayLine" runat="server" Visible="false">
+                        <div class="d-flex justify-content-between small mt-2 text-muted">
+                            <span>Payment Mode:</span><strong class="text-dark"><asp:Literal ID="litSinglePayMode" runat="server" /></strong>
+                        </div>
+                    </asp:PlaceHolder>
+                    <asp:PlaceHolder ID="phBalanceLines" runat="server" Visible="false">
+                        <div class="d-flex justify-content-between small mt-2 text-success"><span>Paid Amount:</span><strong>&#8377;<asp:Literal ID="litReceiptPaid" runat="server" /></strong></div>
+                        <div class="d-flex justify-content-between small text-danger"><span>Balance Due:</span><strong>&#8377;<asp:Literal ID="litReceiptDue" runat="server" /></strong></div>
+                    </asp:PlaceHolder>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Payment History Table -->
-    <div class="card no-print">
+    <!-- Payment History Table (shown only for Split / Partial / Due bills — both screen & print) -->
+    <asp:Panel ID="pnlPaymentHistory" runat="server" CssClass="card" Visible="false">
         <div class="card-header d-flex justify-content-between align-items-center">
             <div class="fw-bold"><i class="bi bi-clock-history me-1" style="color:var(--mc-primary);"></i> Payment History</div>
             <span class="mc-badge mc-badge-info"><asp:Literal ID="litPayCount" runat="server" Text="0" /> entries</span>
@@ -116,7 +123,7 @@
                 </tbody>
             </table>
         </div>
-    </div>
+    </asp:Panel>
 
     <!-- Collect Payment Modal -->
     <div class="modal fade" id="collectPaymentModal" tabindex="-1" aria-hidden="true">

@@ -122,17 +122,22 @@
         </div>
         <div class="card-body border-top">
             <div class="row g-3 align-items-end">
-                <div class="col-md-2">
-                    <label class="form-label">Payment Mode</label>
+                <div class="col-md-3">
+                    <label class="form-label" for="ddlPaymentMode">Payment Mode</label>
                     <asp:DropDownList ID="ddlPaymentMode" runat="server" CssClass="form-select">
                         <asp:ListItem Text="Cash" Value="Cash" />
                         <asp:ListItem Text="UPI" Value="UPI" />
                         <asp:ListItem Text="Card" Value="Card" />
+                        <asp:ListItem Text="Bank Transfer" Value="Bank Transfer" />
                         <asp:ListItem Text="Credit (Due)" Value="Credit" />
+                        <asp:ListItem Text="Split Payment (2+ Modes)" Value="Split" />
                     </asp:DropDownList>
                 </div>
-                <div class="col-md-3"><label class="form-label">Transaction Ref / Remarks</label><asp:TextBox ID="txtRef" runat="server" CssClass="form-control" placeholder="UPI Ref / Due reason" /></div>
-                <div class="col-md-4">
+                <div class="col-md-3" id="singleRefBox">
+                    <label class="form-label" for="txtRef">Transaction Ref / Remarks</label>
+                    <asp:TextBox ID="txtRef" runat="server" CssClass="form-control" placeholder="UPI Ref / Due reason" />
+                </div>
+                <div class="col-md-3">
                     <div class="d-flex flex-wrap gap-3 small">
                         <span>Sub: <strong>&#8377;<asp:Literal ID="litSubTotal" runat="server" Text="0.00" /></strong></span>
                         <span>Disc: <strong>&#8377;<asp:Literal ID="litDisc" runat="server" Text="0.00" /></strong></span>
@@ -144,6 +149,63 @@
                     <asp:Button ID="btnSaveSale" runat="server" Text="Save Bill &amp; Print" CssClass="btn btn-primary w-100 py-2" OnClick="btnSaveSale_Click" />
                 </div>
             </div>
+
+            <!-- Split / Multi-Mode Payment Panel -->
+            <div id="splitPaymentBox" class="mt-3 p-3 rounded-3" style="display:none;background:#F8FAFC;border:1px solid var(--mc-border);">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <div class="small fw-semibold" style="color:var(--mc-primary);">
+                        <i class="bi bi-wallet2 me-1"></i> Split Payment Breakdown (e.g., UPI + Cash)
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="btnAddSplitRow">
+                        <i class="bi bi-plus-lg"></i> Add Row
+                    </button>
+                </div>
+                <div id="splitRowsContainer" class="d-flex flex-column gap-2">
+                    <div class="row g-2 align-items-center split-row">
+                        <div class="col-4 col-md-3">
+                            <select name="splitMode" class="form-select form-select-sm">
+                                <option value="UPI" selected>UPI</option>
+                                <option value="Cash">Cash</option>
+                                <option value="Card">Card</option>
+                                <option value="Bank Transfer">Bank Transfer</option>
+                            </select>
+                        </div>
+                        <div class="col-4 col-md-3">
+                            <input type="number" step="0.01" min="0" name="splitAmount" class="form-control form-control-sm split-amt" placeholder="Amount (₹)" />
+                        </div>
+                        <div class="col-3 col-md-5">
+                            <input type="text" name="splitRef" class="form-control form-control-sm" placeholder="Ref / Note (optional)" />
+                        </div>
+                        <div class="col-1 text-end">
+                            <button type="button" class="btn btn-sm btn-outline-danger remove-split-row" title="Remove"><i class="bi bi-x"></i></button>
+                        </div>
+                    </div>
+                    <div class="row g-2 align-items-center split-row">
+                        <div class="col-4 col-md-3">
+                            <select name="splitMode" class="form-select form-select-sm">
+                                <option value="Cash" selected>Cash</option>
+                                <option value="UPI">UPI</option>
+                                <option value="Card">Card</option>
+                                <option value="Bank Transfer">Bank Transfer</option>
+                            </select>
+                        </div>
+                        <div class="col-4 col-md-3">
+                            <input type="number" step="0.01" min="0" name="splitAmount" class="form-control form-control-sm split-amt" placeholder="Amount (₹)" />
+                        </div>
+                        <div class="col-3 col-md-5">
+                            <input type="text" name="splitRef" class="form-control form-control-sm" placeholder="Ref / Note (optional)" />
+                        </div>
+                        <div class="col-1 text-end">
+                            <button type="button" class="btn btn-sm btn-outline-danger remove-split-row" title="Remove"><i class="bi bi-x"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-4 mt-3 pt-2 border-top small">
+                    <span>Bill Total: <strong id="spBillTotal">&#8377;<%= litTotal.Text %></strong></span>
+                    <span class="text-success">Total Paid: <strong id="spTotalPaid">&#8377;0.00</strong></span>
+                    <span id="spDueWrap" class="text-danger">Balance Due: <strong id="spBalanceDue">&#8377;<%= litTotal.Text %></strong></span>
+                </div>
+            </div>
         </div>
     </div>
 </asp:Content>
@@ -153,10 +215,92 @@
         (function () {
             const ddl = document.getElementById('ddlCustomer');
             const box = document.getElementById('newCustomerBox');
-            if (!ddl || !box) return;
-            const syncBox = () => { box.style.display = ddl.value ? 'none' : 'block'; };
-            ddl.addEventListener('change', syncBox);
-            syncBox();
+            if (ddl && box) {
+                const syncBox = () => { box.style.display = ddl.value ? 'none' : 'block'; };
+                ddl.addEventListener('change', syncBox);
+                syncBox();
+            }
+
+            const ddlPay = document.getElementById('ddlPaymentMode');
+            const splitBox = document.getElementById('splitPaymentBox');
+            const singleRefBox = document.getElementById('singleRefBox');
+            const container = document.getElementById('splitRowsContainer');
+            const btnAdd = document.getElementById('btnAddSplitRow');
+
+            const getBillTotal = () => {
+                const txt = (document.getElementById('spBillTotal')?.textContent || '0').replace(/[^0-9.]/g, '');
+                return parseFloat(txt) || 0;
+            };
+
+            const recalcSplit = () => {
+                const total = getBillTotal();
+                let paid = 0;
+                document.querySelectorAll('.split-amt').forEach(inp => {
+                    const v = parseFloat(inp.value);
+                    if (!isNaN(v) && v > 0) paid += v;
+                });
+                const due = total - paid;
+                const spPaid = document.getElementById('spTotalPaid');
+                const spDue = document.getElementById('spBalanceDue');
+                const spWrap = document.getElementById('spDueWrap');
+                if (spPaid) spPaid.textContent = '₹' + paid.toFixed(2);
+                if (spDue) spDue.textContent = '₹' + Math.max(0, due).toFixed(2);
+                if (spWrap) {
+                    if (due < -0.009) {
+                        spWrap.className = 'text-danger fw-bold';
+                        spDue.textContent = 'Overpaid by ₹' + Math.abs(due).toFixed(2);
+                    } else if (due <= 0.009) {
+                        spWrap.className = 'text-success';
+                    } else {
+                        spWrap.className = 'text-danger';
+                    }
+                }
+            };
+
+            const syncPayMode = () => {
+                if (!ddlPay || !splitBox) return;
+                const isSplit = ddlPay.value === 'Split';
+                splitBox.style.display = isSplit ? 'block' : 'none';
+                if (singleRefBox) singleRefBox.style.display = isSplit ? 'none' : 'block';
+                recalcSplit();
+            };
+
+            ddlPay?.addEventListener('change', syncPayMode);
+            container?.addEventListener('input', recalcSplit);
+            container?.addEventListener('click', function (e) {
+                const btn = e.target.closest('.remove-split-row');
+                if (!btn) return;
+                if (container.querySelectorAll('.split-row').length > 1) {
+                    btn.closest('.split-row').remove();
+                    recalcSplit();
+                }
+            });
+
+            btnAdd?.addEventListener('click', function () {
+                const row = document.createElement('div');
+                row.className = 'row g-2 align-items-center split-row';
+                row.innerHTML = `
+                    <div class="col-4 col-md-3">
+                        <select name="splitMode" class="form-select form-select-sm">
+                            <option value="Cash">Cash</option>
+                            <option value="UPI">UPI</option>
+                            <option value="Card">Card</option>
+                            <option value="Bank Transfer">Bank Transfer</option>
+                        </select>
+                    </div>
+                    <div class="col-4 col-md-3">
+                        <input type="number" step="0.01" min="0" name="splitAmount" class="form-control form-control-sm split-amt" placeholder="Amount (₹)" />
+                    </div>
+                    <div class="col-3 col-md-5">
+                        <input type="text" name="splitRef" class="form-control form-control-sm" placeholder="Ref / Note (optional)" />
+                    </div>
+                    <div class="col-1 text-end">
+                        <button type="button" class="btn btn-sm btn-outline-danger remove-split-row" title="Remove"><i class="bi bi-x"></i></button>
+                    </div>`;
+                container.appendChild(row);
+            });
+
+            syncPayMode();
         })();
     </script>
 </asp:Content>
