@@ -90,7 +90,7 @@
     </div>
 
     <!-- Payment History Table -->
-    <div class="card">
+    <div class="card no-print">
         <div class="card-header d-flex justify-content-between align-items-center">
             <div class="fw-bold"><i class="bi bi-clock-history me-1" style="color:var(--mc-primary);"></i> Payment History</div>
             <span class="mc-badge mc-badge-info"><asp:Literal ID="litPayCount" runat="server" Text="0" /> entries</span>
